@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Akku 💖</title>
+
+<style>
+body{
+  margin:0;
+  min-height:100vh;
+  background: linear-gradient(135deg,#ff9a9e,#fad0c4,#fbc2eb);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-family: 'Segoe UI', sans-serif;
+  overflow:hidden;
+  position:relative;
+}
+
+.card{
+  background:white;
+  padding:30px 20px 40px;
+  border-radius:25px;
+  text-align:center;
+  width:90%;
+  max-width:360px;
+  box-shadow:0 10px 30px rgba(0,0,0,.2);
+  animation:pop .6s ease;
+  position:relative;
+  z-index:2;
+}
+
+@keyframes pop{
+  from{transform:scale(.8);opacity:0;}
+  to{transform:scale(1);opacity:1;}
+}
+
+img.teddy{
+  width:120px;
+  margin-top:-80px;
+}
+
+h1{color:#ff4d6d;font-size:22px;}
+
+button{
+  padding:12px 22px;
+  border:none;
+  border-radius:25px;
+  font-size:16px;
+  cursor:pointer;
+  background:#ff4d6d;
+  color:white;
+  margin:6px;
+}
+
+#no{
+  background:#ddd;
+  color:black;
+  position:absolute;
+}
+
+.buttons{height:60px; position:relative;}
+
+canvas{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:1;
+}
+
+.heart{
+  position:absolute;
+  font-size:20px;
+  opacity:0.8;
+  animation:float 5s linear infinite;
+}
+
+@keyframes float{
+  0%{transform: translateY(0) rotate(0deg);}
+  50%{transform: translateY(-200px) rotate(180deg);}
+  100%{transform: translateY(-400px) rotate(360deg);}
+}
+
+.photo img{
+  width:100%;
+  border-radius:20px;
+}
+
+.final p{
+  font-size:1.15em;
+  line-height:1.6;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="confetti"></canvas>
+
+<div class="card" id="main">
+  <!-- Embedded teddy bear via base64 -->
+  <img src="teddy.png" class="teddy">
+  <h1>Will you be my Valentine, Akku? 💖</h1>
+
+  <div class="buttons">
+    <button onclick="yesClick()">Yes 😍</button>
+    <button id="no">No 😔</button>
+  </div>
+</div>
+
+<script>
+  
+/* No button runs away */
+const noBtn=document.getElementById("no");
+noBtn.addEventListener("mouseover",()=>{
+  noBtn.style.left=Math.random()*200+"px";
+  noBtn.style.top=Math.random()*40+"px";
+});
+
+/* Confetti */
+const canvas=document.getElementById("confetti");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+let pieces=[];
+
+function confetti(){
+  pieces=[];
+  for(let i=0;i<200;i++){
+    pieces.push({
+      x:Math.random()*canvas.width,
+      y:Math.random()*canvas.height-canvas.height,
+      r:Math.random()*6+3,
+      d:Math.random()*6+4,
+      c:`hsl(${Math.random()*360},100%,70%)`
+    });
+  }
+  animate();
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  pieces.forEach((p,i)=>{
+    ctx.beginPath();
+    ctx.fillStyle=p.c;
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fill();
+    p.y += p.d * 0.3; // slower
+    if(p.y > canvas.height) pieces[i].y = -10;
+  });
+  requestAnimationFrame(animate);
+}
+
+/* Floating hearts */
+function createHearts(){
+  for(let i=0;i<15;i++){
+    let heart=document.createElement("div");
+    heart.className="heart";
+    heart.innerText="💖";
+    heart.style.left=Math.random()*window.innerWidth+"px";
+    heart.style.animationDuration=(4 + Math.random()*3)+"s";
+    heart.style.fontSize=(15 + Math.random()*15)+"px";
+    document.body.appendChild(heart);
+  }
+}
+createHearts();
+
+/* Yes click */
+function yesClick(){
+  confetti();
+  document.getElementById("main").innerHTML=`
+    <h1>YAYYYYYYYYYYYYY 😘💖<br>MWAAAHHHHH 😍💞</h1>
+    <button onclick="secret()">Press this for a secret message 😝💌</button>
+  `;
+}
+
+/* Secret message */
+function secret(){
+  confetti();
+  document.getElementById("main").innerHTML=`
+    <h1>My Secret Message 💌</h1>
+    <p>
+      I knew I wanted you forever since the moment I saw you (not cringe).<br><br>
+      I love you soooooo sooooo soooo muchhhhh, my babyyyyyy. Mwahhhhhhh mwahhhhh <br><br>
+      Happy Valentine’s, Akku 💝
+    </p>
+    <button onclick="quiz()">Next 😝💕</button>
+  `;
+}
+
+/* Quiz */
+let wrongCount=0;
+
+function quiz(){
+  document.getElementById("main").innerHTML=`
+    <h1>Who loves their partner more? 😝😍</h1>
+    <button id="akku" onclick="wrong()">Akku</button>
+    <button onclick="right()">Radha</button>
+    <p id="msg"></p>
+  `;
+}
+
+function wrong(){
+  wrongCount++;
+  const msg=document.getElementById("msg");
+
+  if(wrongCount==1)
+    msg.innerText="Wrong answer, try again 😝";
+  else if(wrongCount==2)
+    msg.innerText="nope,click one more time";
+  else{
+    msg.innerText="No matter how many times you click it, the answer isn't going to change, brotein shake 🥀💔";
+    document.getElementById("akku").style.display="none";
+  }
+}
+
+function right(){
+  confetti();
+  document.getElementById("main").innerHTML=`
+    <h1>Right answer 😍😍😍</h1>
+    <button onclick="photo()">Go to next slide ➡️</button>
+  `;
+}
+
+/* Final photo */
+function photo(){
+  document.getElementById("main").innerHTML=`
+    <div class="photo">
+      <h1>Ussssss</h1>
+      <img src="photo.jpg">
+      <p>Forever & ever baby?</p>
+    </div>
+  `;
+}
+</script>
+
+</body>
+</html>
